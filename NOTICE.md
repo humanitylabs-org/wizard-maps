@@ -1,6 +1,6 @@
 # Source and license notice
 
-Maps is GPL-3.0-only (see LICENSE). It started from the Wizard builder's hello template (GPL-3.0-only).
+Maps is MIT (see LICENSE). It started from the Wizard builder's hello template (MIT).
 
 Bundled in `web/vendor/` (unmodified): MapLibre GL JS 6.19.0 (BSD-3-Clause), PMTiles JS 4.5.0 (BSD-3-Clause),
 @protomaps/basemaps 5.7.2 (BSD-3-Clause).

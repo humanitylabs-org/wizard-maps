@@ -6,7 +6,7 @@ type: service
 category: app
 version: 0.1.2
 summary: Maps for anywhere in the world on your own server, with search, directions, transit, saved places and offline areas on your phone.
-license: GPL-3.0-only
+license: MIT
 source: https://github.com/humanitylabs-org/wizard-maps
 runtime:
   package: source

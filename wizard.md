@@ -4,7 +4,7 @@ id: maps
 name: Maps
 type: service
 category: app
-version: 0.1.2
+version: 0.1.3
 summary: Maps for anywhere in the world on your own server, with search, directions, transit, saved places and offline areas on your phone.
 license: MIT
 source: https://github.com/humanitylabs-org/wizard-maps

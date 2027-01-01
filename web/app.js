@@ -748,6 +748,29 @@ async function deleteArea(o) {
   refreshArchives();
 }
 
+// ---- a link to one saved place (wizard-os#2017): #place=<id>, from the agent's tools -----------------------------------
+// Dropped once read, so a reload starts as usual; the newest of two quick links wins.
+let linkSeq = 0;
+async function openLinked() {
+  const m = /^#place=([A-Za-z0-9-]{6,64})$/.exec(location.hash);
+  if (!m) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
+  const seq = ++linkSeq;
+  let fresh = null;
+  // The agent may have saved it a moment ago, so the server is asked first. Wizard can drop a read as it opens the link: asked again.
+  for (let i = 0; i < 3 && !fresh; i++) {
+    if (i) await new Promise(done => setTimeout(done, 300));
+    fresh = await api('api/places').then(r => r.places, () => null);
+    if (seq !== linkSeq) return;
+  }
+  if (fresh) { ui.places = fresh; store.set('places', fresh); drawSaved(); }
+  for (const sheet of document.querySelectorAll('dialog[open]')) WzSheet.close(sheet);
+  const p = ui.places.find(x => x.id === m[1]);
+  if (p) { showPlace(p); return; }
+  if (ui.panel) closePanel();   // another place never stands in for the linked one
+  say(fresh ? 'That place is not saved in Maps any more.' : 'Maps could not look that place up right now. Tap the link again in a moment.', 'error');
+}
+
 // ---- credits -----------------------------------------------------------------------------------------------------------
 map.on('load', () => {
   const ctl = map.getContainer().querySelector('.maplibregl-ctrl-attrib-inner');
@@ -771,7 +794,7 @@ function openCredits() {
 if (!window.WizardApp || WizardApp.version !== 1) {
   say('Wizard system functions are unavailable. Open Maps through Wizard.', 'error');
 } else {
-  WizardApp.ready({ name: 'maps', version: '0.1.2' });
+  WizardApp.ready({ name: 'maps', version: '0.1.3' });
   WizardApp.back.register({
     canGoBack: () => !el('results').hidden || !el('end-results').hidden || !!ui.panel,
     back: () => {
@@ -784,4 +807,5 @@ if (!window.WizardApp || WizardApp.version !== 1) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadState(); });
 window.addEventListener('online', loadState);
-refreshArchives().then(loadState);
+window.addEventListener('hashchange', openLinked);
+refreshArchives().then(loadState).then(openLinked);

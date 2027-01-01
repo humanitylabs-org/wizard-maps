@@ -17,7 +17,7 @@ import maps  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DATA = maps.DATA
 APP_ID = 'maps'
-VERSION = '0.1.2'
+VERSION = '0.1.3'
 STATIC_TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
                 '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
                 '.png': 'image/png', '.json': 'application/json', '.pbf': 'application/x-protobuf'}
@@ -43,13 +43,13 @@ TOOLS = [
                                                       'depart_at': {'type': 'string', 'description': 'Transit only: ISO time with offset, e.g. 2026-11-19T09:00:00+07:00. Default now.'}},
                      'required': ['from', 'to']}},
     {'name': 'save_place', 'description': 'Save a place to a list (default "Saved"; a new list name creates the list). '
-     'Pass the returned id again to change it: same id = same place (idempotent).',
+     'Pass the returned id again to change it: same id = same place (idempotent). Its `link` opens the place in Maps: give it to the owner as a Markdown link, copied exactly.',
      'inputSchema': {'type': 'object', 'properties': {'name': {'type': 'string', 'maxLength': 120}, 'lat': {'type': 'number'},
                                                       'lon': {'type': 'number'}, 'address': {'type': 'string', 'maxLength': 300},
                                                       'note': {'type': 'string', 'maxLength': 1000}, 'list': {'type': 'string', 'maxLength': 40},
                                                       'id': {'type': 'string', 'description': 'Optional stable id (6-64 letters/digits/dashes).'}},
                      'required': ['name', 'lat', 'lon']}},
-    {'name': 'list_places', 'description': 'The owner\'s saved places, optionally one list or matching text.',
+    {'name': 'list_places', 'description': 'The owner\'s saved places, optionally one list or matching text. Each has a `link` that opens it in Maps: give it as a Markdown link, copied exactly.',
      'inputSchema': {'type': 'object', 'properties': {'list': {'type': 'string'}, 'q': {'type': 'string'}}}},
     {'name': 'delete_place', 'description': 'Remove one saved place by id.',
      'inputSchema': {'type': 'object', 'properties': {'id': {'type': 'string'}}, 'required': ['id']}},
@@ -70,6 +70,11 @@ TOOLS = [
 ]
 
 
+def with_link(place):
+    """A saved place plus the link that opens it in Maps inside Wizard (wizard-os#2017, wizard-os spec/ITEM_LINKS.md)."""
+    return {**place, 'link': f'/wizard-os-home/?open={APP_ID}&page=%23place%3D{place["id"]}'}
+
+
 def call_tool(n, a):
     if n == 'search_places':
         return maps.search(a.get('q'), a.get('lat'), a.get('lon'), a.get('limit'), a.get('lang'))
@@ -83,9 +88,9 @@ def call_tool(n, a):
                 leg.pop('geometry', None)
         return r
     if n == 'save_place':
-        return maps.save_place(a)
+        return {'place': with_link(maps.save_place(a)['place'])}
     if n == 'list_places':
-        return maps.list_places(a.get('list'), a.get('q'))
+        return {'places': [with_link(p) for p in maps.list_places(a.get('list'), a.get('q'))['places']]}
     if n == 'delete_place':
         return maps.delete_place(str(a.get('id', '')))
     if n == 'regions':

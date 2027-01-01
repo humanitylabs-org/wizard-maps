@@ -765,8 +765,9 @@ async function openLinked() {
   }
   if (fresh) { ui.places = fresh; store.set('places', fresh); drawSaved(); }
   for (const sheet of document.querySelectorAll('dialog[open]')) WzSheet.close(sheet);
+  el('results').hidden = el('end-results').hidden = true;
   const p = ui.places.find(x => x.id === m[1]);
-  if (p) { showPlace(p); return; }
+  if (p) { setFollow(false); showPlace(p); return; }   // following the phone would move the map off it again
   if (ui.panel) closePanel();   // another place never stands in for the linked one
   say(fresh ? 'That place is not saved in Maps any more.' : 'Maps could not look that place up right now. Tap the link again in a moment.', 'error');
 }

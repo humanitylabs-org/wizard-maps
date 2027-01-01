@@ -22,6 +22,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .banner { margin: 0; padding: var(--wz-space-3) var(--wz-space-4); font-size: var(--wz-text-sm); color: var(--wz-text-secondary); }
 .banner button { color: var(--wz-accent); font-weight: 650; text-decoration: underline; }
 
+/* A message (not one only read aloud) is a card over the map: below everything in the page's flow, the map covered it. */
+.top .wz-status:not(.wz-sr):not(:empty) { padding: var(--wz-space-3) var(--wz-space-4); background: var(--wz-panel); border: 1px solid var(--wz-border); border-radius: var(--wz-radius); }
+
 .fabs { position: absolute; z-index: 2; right: var(--wz-space-3); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); display: grid; gap: var(--wz-space-2); }
 .fab { border-radius: 50%; width: 48px; height: 48px; background: var(--wz-panel); border: 1px solid var(--wz-border);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }

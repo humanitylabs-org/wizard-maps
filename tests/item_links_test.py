@@ -17,6 +17,9 @@ class ItemLinks(unittest.TestCase):
         places = server.call_tool('list_places', {})['places']
         self.assertEqual({p['name']: p['link'].rsplit('%3D', 1)[1] for p in places}, {'Blue Cafe': made['id'], 'Pier': 'pier-1'})
         self.assertNotIn('link', server.maps.list_places()['places'][0], "the page's own API is unchanged")
+        server.maps._photon = lambda *_: {'features': []}
+        found = server.call_tool('search_places', {'q': 'Pier'})['saved']
+        self.assertEqual([p['link'] for p in found], [next(p['link'] for p in places if p['id'] == 'pier-1')], 'a saved place found by search too')
         self.assertEqual(server.call_tool('delete_place', {'id': 'pier-1'}), {'deleted': 'pier-1'})
 
 

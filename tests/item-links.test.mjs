@@ -10,7 +10,7 @@ const A = { id: 'place-a', name: 'Blue Cafe' }, B = { id: 'place-b', name: 'Pier
 function page({ places = [], answers = [], panel = null, sheets = [] } = {}) {
   const log = [];
   const c = vm.createContext({
-    ui: { places, panel }, setTimeout: f => f(), store: { set() {} }, drawSaved() {}, document: { querySelectorAll: () => sheets },
+    ui: { places, panel }, setTimeout: f => f(), store: { set() {} }, drawSaved() {}, el: () => ({}), setFollow() {}, document: { querySelectorAll: () => sheets },
     api: async () => { const a = answers.shift(); if (a instanceof Error) throw a; return { places: await a }; },
     WzSheet: { close: s => log.push('close ' + s) }, closePanel: () => log.push('panel closed'),
     showPlace: p => log.push('show ' + p.name), say: m => log.push(m),

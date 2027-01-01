@@ -27,7 +27,7 @@ Problem = maps.Problem
 _PT = {'type': 'string', 'description': '"lat,lon" (e.g. "13.7466,100.5393") or a place name to look up.'}
 TOOLS = [
     {'name': 'search_places', 'description': 'Search places and addresses on the owner\'s own map server (regions they '
-     'added). Optional lat/lon bias results to nearby. Returns name, address, lat, lon, kind.',
+     'added). Optional lat/lon bias results to nearby. Returns name, address, lat, lon, kind; `saved` holds the owner\'s own places that match, each with a `link` that opens it in Maps: give it as a Markdown link, copied exactly.',
      'inputSchema': {'type': 'object', 'properties': {'q': {'type': 'string', 'maxLength': 200}, 'lat': {'type': 'number'},
                                                       'lon': {'type': 'number'}, 'limit': {'type': 'integer', 'minimum': 1, 'maximum': 20},
                                                       'lang': {'type': 'string', 'description': '2-letter language for names, e.g. en, th'}},
@@ -77,7 +77,8 @@ def with_link(place):
 
 def call_tool(n, a):
     if n == 'search_places':
-        return maps.search(a.get('q'), a.get('lat'), a.get('lon'), a.get('limit'), a.get('lang'))
+        found = maps.search(a.get('q'), a.get('lat'), a.get('lon'), a.get('limit'), a.get('lang'))
+        return {**found, 'saved': [with_link(p) for p in found['saved']]}
     if n == 'reverse_geocode':
         return maps.reverse(a.get('lat'), a.get('lon'), a.get('lang'))
     if n == 'route':

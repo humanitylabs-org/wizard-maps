@@ -19,7 +19,8 @@ services:
     - python
     - /app/app/server.py
     mem_limit: 512m
-    cpus: 2
+    cpu_period: 100000
+    cpu_quota: 200000
     environment:
       PORT: '8799'
       DATA_DIR: /data
@@ -34,6 +35,9 @@ services:
     volumes:
     - ${APP_SOURCE_DIR}:/app:ro
     - ${APP_DATA_DIR}/data:/data
+    depends_on:
+      maps-data:
+        condition: service_completed_successfully
     healthcheck:
       test:
       - CMD
@@ -48,6 +52,24 @@ services:
       internal_port: 8799
     ports:
     - 127.0.0.1:${APP_PORT}:8799
+  maps-data:
+    image: python:3.14-alpine@sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67
+    user: 0:0
+    cap_drop: *id001
+    security_opt: *id002
+    read_only: true
+    tmpfs: *id003
+    init: true
+    restart: 'no'
+    cap_add:
+    - CHOWN
+    mem_limit: 64m
+    command:
+    - sh
+    - -c
+    - '[ "$$(stat -c %u /data)" != 0 ] || chown 1000:1000 /data'
+    volumes:
+    - ${APP_DATA_DIR}/data:/data
   maps-search:
     image: eclipse-temurin:21-jre@sha256:ca73b4d3961703d6d7830a4361f49ef0478f8f28b39defc07bb72f4cc7f834f6
     user: 1000:1000
@@ -63,7 +85,8 @@ services:
     - /app/engines/photon.sh
     working_dir: /data
     mem_limit: 4608m
-    cpus: 3
+    cpu_period: 100000
+    cpu_quota: 300000
     environment:
       PHOTON_IMPORT_HEAP: 3g
       PHOTON_SERVE_HEAP: 1g
@@ -91,7 +114,8 @@ services:
     - valhalla
     working_dir: /data
     mem_limit: 6g
-    cpus: 4
+    cpu_period: 100000
+    cpu_quota: 400000
     environment:
       ENGINE_THREADS: '4'
       HOME: /tmp
@@ -118,7 +142,8 @@ services:
     - motis
     working_dir: /data
     mem_limit: 4g
-    cpus: 2
+    cpu_period: 100000
+    cpu_quota: 200000
     environment:
       ENGINE_THREADS: '2'
       HOME: /tmp

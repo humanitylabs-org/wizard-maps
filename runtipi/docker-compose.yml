@@ -19,7 +19,8 @@ services:
     - python
     - /app/app/server.py
     mem_limit: 512m
-    cpus: 2
+    cpu_period: 100000
+    cpu_quota: 200000
     environment:
       PORT: '8799'
       DATA_DIR: /data
@@ -63,7 +64,8 @@ services:
     - /app/engines/photon.sh
     working_dir: /data
     mem_limit: 4608m
-    cpus: 3
+    cpu_period: 100000
+    cpu_quota: 300000
     environment:
       PHOTON_IMPORT_HEAP: 3g
       PHOTON_SERVE_HEAP: 1g
@@ -91,7 +93,8 @@ services:
     - valhalla
     working_dir: /data
     mem_limit: 6g
-    cpus: 4
+    cpu_period: 100000
+    cpu_quota: 400000
     environment:
       ENGINE_THREADS: '4'
       HOME: /tmp
@@ -118,7 +121,8 @@ services:
     - motis
     working_dir: /data
     mem_limit: 4g
-    cpus: 2
+    cpu_period: 100000
+    cpu_quota: 200000
     environment:
       ENGINE_THREADS: '2'
       HOME: /tmp

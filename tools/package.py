@@ -24,11 +24,17 @@ HARDEN = {'user': '1000:1000', 'cap_drop': ['ALL'], 'security_opt': ['no-new-pri
           'tmpfs': ['/tmp'], 'init': True, 'restart': 'unless-stopped'}
 
 
+def cpu_cap(cores):
+    """At most this many processors' worth of time. Docker refuses `cpus: N` on a box with fewer than N processors;
+    the same limit written as a quota is accepted there, and is identical on a bigger box."""
+    return {'cpu_period': 100000, 'cpu_quota': cores * 100000}
+
+
 def engine(image, command, mem, cpus, env, entrypoint=None):
     svc = dict(image=image, **HARDEN)
     if entrypoint:
         svc['entrypoint'] = entrypoint
-    svc.update({'command': command, 'working_dir': '/data', 'mem_limit': mem, 'cpus': cpus, 'environment': env,
+    svc.update({'command': command, 'working_dir': '/data', 'mem_limit': mem, **cpu_cap(cpus), 'environment': env,
                 'volumes': list(VOLUMES), 'depends_on': {'maps': {'condition': 'service_healthy'}}})
     return svc
 
@@ -42,7 +48,7 @@ def main():
         'working_dir': '/app',
         'command': ['python', '/app/app/server.py'],
         'mem_limit': '512m',
-        'cpus': 2,
+        **cpu_cap(2),
         'environment': {
             'PORT': '8799', 'DATA_DIR': '/data', 'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1',
             'PHOTON_URL': 'http://maps-search:2322', 'VALHALLA_URL': 'http://maps-routing:8002',
